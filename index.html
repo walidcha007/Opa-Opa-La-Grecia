@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opa Opa - La Grecia a Milano</title>
+<meta name="description" content="Opa Opa, cucina greca in Via Ponte Vetero 11 a Milano: pita gyros, souvlaki, moussaka e meze. Vieni a trovarci o ordina su Glovo.">
+<link rel="icon" href="brand_assets/logo-crop.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Serif:opsz,wdth,wght@8..144,50..150,100..900&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          notte: { DEFAULT: "#182335", deep: "#101a2a", soft: "#22314a" },
+          oro: { DEFAULT: "#DDB555", pale: "#EBD08C", deep: "#9C7424" },
+          calce: { DEFAULT: "#EEF1F4", dim: "#A9B3C2" },
+        },
+        fontFamily: {
+          display: ['"Roboto Serif"', "Georgia", "serif"],
+          sans: ["Outfit", "ui-sans-serif", "system-ui", "sans-serif"],
+        },
+      },
+    },
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<style>
+  :root {
+    --notte: #182335;
+    --notte-deep: #101a2a;
+    --notte-soft: #22314a;
+    --oro: #DDB555;
+    --oro-pale: #EBD08C;
+    --oro-deep: #9C7424;
+    --calce: #EEF1F4;
+    --calce-dim: #A9B3C2;
+    --header: 84px;
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    /* tokens the carousel reads */
+    --color-background: var(--notte);
+    --color-foreground: var(--calce);
+    --color-muted-foreground: var(--calce-dim);
+    --color-primary: var(--oro);
+  }
+  @media (max-width: 639px) { :root { --header: 68px; } }
+
+  html { scroll-behavior: auto; }
+  body {
+    margin: 0;
+    background: var(--notte);
+    color: var(--calce);
+    font-family: Outfit, ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .display {
+    font-family: "Roboto Serif", Georgia, serif;
+    font-variation-settings: "wdth" 66;
+    font-optical-sizing: auto;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+
+  /* grain over everything, never in the way */
+  .grain {
+    position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* ---------- shared interactive states ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: .6rem;
+    border-radius: 999px; padding: .8rem 1.35rem;
+    font-weight: 600; font-size: .95rem; line-height: 1; text-decoration: none;
+    transition: transform .45s var(--spring), opacity .25s ease;
+    will-change: transform;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0) scale(.97); }
+  .btn:focus-visible { outline: 2px solid var(--oro); outline-offset: 3px; }
+  .btn-oro {
+    background: var(--oro); color: var(--notte-deep);
+    box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 10px 24px -12px rgba(221,181,85,.55), 0 2px 6px -2px rgba(16,26,42,.4);
+  }
+  .btn-notte {
+    background: var(--notte); color: var(--oro-pale);
+    box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 14px 30px -16px rgba(24,35,53,.7), 0 2px 6px -2px rgba(24,35,53,.35);
+  }
+  .btn-line { color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .link {
+    position: relative; text-decoration: none; color: inherit;
+  }
+  .link::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1.5px; background: currentColor;
+    transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease-out);
+  }
+  .link:hover::after, .link:focus-visible::after { transform: scaleX(1); }
+  .link:active { opacity: .7; }
+  .link:focus-visible { outline: 2px solid var(--oro); outline-offset: 4px; border-radius: 2px; }
+
+  /* ---------- header ---------- */
+  .site-head {
+    position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--header);
+    background: linear-gradient(180deg, rgba(16,26,42,.92), rgba(16,26,42,.72));
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 rgba(221,181,85,.14), 0 12px 30px -20px rgba(5,10,20,.8);
+  }
+  .brand { display: flex; align-items: center; gap: .85rem; text-decoration: none; color: inherit; border-radius: 8px; }
+  .brand img { height: calc(var(--header) - 20px); width: auto; border-radius: 4px; box-shadow: 0 6px 16px -8px rgba(0,0,0,.7); transition: transform .5s var(--spring); }
+  .brand:hover img { transform: rotate(-3deg) scale(1.04); }
+  .brand:active img { transform: scale(.96); }
+  .brand:focus-visible { outline: 2px solid var(--oro); outline-offset: 4px; }
+
+  /* language switch: one gold pill slides under the active code */
+  .lang {
+    position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgba(221,181,85,.26), 0 8px 18px -14px rgba(4,9,18,.9);
+    font-size: 12.5px; font-weight: 600; letter-spacing: .06em;
+  }
+  .lang-pill {
+    position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px;
+    background: color-mix(in oklab, var(--oro) 20%, transparent);
+    box-shadow: inset 0 0 0 1px rgba(221,181,85,.5), 0 4px 10px -6px rgba(221,181,85,.45);
+    transition: transform .55s var(--spring);
+  }
+  .lang[data-lang="en"] .lang-pill { transform: translateX(100%); }
+  .lang button {
+    position: relative; appearance: none; border: 0; background: none; font: inherit; cursor: pointer;
+    color: var(--calce-dim); padding: .5rem .72rem; line-height: 1; border-radius: 999px;
+    transition: transform .4s var(--spring), opacity .2s;
+  }
+  .lang button:hover { color: var(--calce); }
+  .lang button:active { transform: scale(.92); opacity: .8; }
+  .lang button:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+  .lang button[aria-pressed="true"] { color: var(--oro-pale); }
+
+  /* =========================================================
+     Dish orbit carousel (ported from the React template)
+     ========================================================= */
+  .dsh-trk { position: relative; width: 100%; }
+  .dsh-root {
+    position: sticky; top: 0; overflow: hidden; width: 100%; height: 100svh;
+    container-type: inline-size;
+    color: var(--color-foreground);
+    background:
+      radial-gradient(60% 70% at 18% 38%, rgba(221,181,85,.13), transparent 70%),
+      radial-gradient(50% 60% at 92% 85%, rgba(62,96,150,.38), transparent 70%),
+      radial-gradient(70% 50% at 60% -10%, rgba(34,49,74,.9), transparent 70%),
+      linear-gradient(180deg, #1a2638 0%, #141e2f 100%);
+  }
+  .dsh-root * { box-sizing: border-box; }
+  .dsh-root:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -4px; }
+  .dsh-canvas {
+    position: absolute; left: 50%; top: calc(50% + var(--header) / 2); width: 960px; height: 520px;
+    transform: translate(-50%, -50%) scale(var(--dsh-s, 1)); transform-origin: 50% 50%;
+  }
+  .dsh-arc { position: absolute; left: 0; top: 0; width: 960px; height: 520px; overflow: visible; pointer-events: none; }
+  .dsh-btn { appearance: none; border: 0; background: none; color: inherit; font: inherit; padding: 0; margin: 0; cursor: pointer; text-decoration: none; }
+  .dsh-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: 10px; }
+  .dsh-ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .dsh-pager { position: absolute; left: 76px; top: 150px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .dsh-dot { width: 14px; height: 10px; display: grid; place-items: center; transition: height .45s cubic-bezier(.3,.7,.2,1); }
+  .dsh-dot i { display: block; width: 3px; height: 3px; border-radius: 3px; background: var(--color-foreground); opacity: .45; transition: height .45s cubic-bezier(.3,.7,.2,1), opacity .3s; }
+  .dsh-dot[aria-current] { height: 26px; }
+  .dsh-dot[aria-current] i { height: 22px; opacity: 1; background: var(--oro); }
+  .dsh-dot:hover i { opacity: .9; }
+  .dsh-dot:active i { opacity: .6; }
+
+  .dsh-plates { position: absolute; left: 120px; top: 60px; width: 262px; height: 262px; touch-action: pan-y; }
+  .dsh-orbit { position: absolute; inset: 0; transform-origin: 69% -217%; visibility: hidden; will-change: transform; }
+  .dsh-orbit > img {
+    display: block; width: 262px; height: 262px; max-width: none; object-fit: contain; user-select: none; -webkit-user-drag: none;
+    filter: drop-shadow(0 26px 26px rgba(4,9,18,.55)) drop-shadow(0 6px 8px rgba(4,9,18,.35));
+  }
+
+  .dsh-head { position: absolute; left: 400px; top: 84px; width: 320px; height: 160px; }
+  .dsh-hd { position: absolute; inset: 0; visibility: hidden; }
+  .dsh-eye { font-size: 13px; font-weight: 500; letter-spacing: .01em; margin: 0 0 6px 2px; color: var(--calce-dim); line-height: 1.3; }
+  .dsh-t1, .dsh-t2 {
+    display: block; white-space: nowrap; line-height: .98; text-transform: uppercase; margin: 0;
+    font-family: "Roboto Serif", Georgia, serif; font-variation-settings: "wdth" 58; color: var(--oro);
+  }
+  .dsh-t1 { font-weight: 200; letter-spacing: -.01em; margin-top: 4px; color: var(--oro-pale); }
+  .dsh-t2 { font-weight: 800; letter-spacing: -.03em; margin-top: 4px; }
+
+  .dsh-acts { position: absolute; left: 404px; top: 272px; display: flex; gap: 36px; font-size: 13px; font-weight: 500; }
+  .dsh-acts .dsh-btn { display: flex; align-items: center; gap: 9px; padding: 4px 0; transition: transform .45s var(--spring), opacity .2s; }
+  .dsh-acts .dsh-btn:hover { transform: translateX(3px); color: var(--oro-pale); }
+  .dsh-acts .dsh-btn:active { transform: translateX(0) scale(.97); opacity: .7; }
+  .dsh-acts .dsh-ico { width: 14px; height: 14px; }
+
+  .dsh-card {
+    position: absolute; left: 730px; top: 112px; width: 220px; padding: 18px 18px 18px; border-radius: 20px;
+    background: color-mix(in oklab, var(--notte-soft) 78%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    box-shadow:
+      0 1px 0 rgba(235,208,140,.14) inset,
+      0 0 0 1px rgba(221,181,85,.10),
+      0 24px 48px -24px rgba(4,9,18,.75),
+      0 6px 14px -8px rgba(4,9,18,.5);
+  }
+  .dsh-tabs { display: flex; gap: 18px; padding: 0 2px; font-size: 12px; margin-bottom: 16px; }
+  .dsh-tab { color: var(--color-muted-foreground); font-weight: 500; padding: 3px 0; position: relative; transition: color .25s; }
+  .dsh-tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1.5px; background: var(--oro); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease-out); }
+  .dsh-tab:hover { color: var(--calce); }
+  .dsh-tab:active { opacity: .7; }
+  .dsh-tab[aria-selected="true"] { color: var(--color-foreground); font-weight: 600; }
+  .dsh-tab[aria-selected="true"]::after { transform: scaleX(1); }
+  .dsh-bodies { display: grid; }
+  .dsh-body { grid-area: 1 / 1; visibility: hidden; }
+  .dsh-rate { margin: 0 0 12px; }
+  .dsh-badge {
+    display: inline-flex; align-items: baseline; gap: 2px; padding: 7px 12px 6px; border-radius: 10px;
+    color: var(--notte-deep); font-family: "Roboto Serif", Georgia, serif; font-variation-settings: "wdth" 70; line-height: 1;
+    box-shadow: 0 8px 18px -10px rgba(4,9,18,.7);
+  }
+  .dsh-badge b { font-size: 30px; font-weight: 800; letter-spacing: -.04em; }
+  .dsh-badge small { font-size: 14px; font-weight: 700; }
+  .dsh-chef { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin: 0; line-height: 1.25; }
+  .dsh-kit { font-size: 11px; color: var(--color-muted-foreground); margin: 3px 0 10px; line-height: 1.3; }
+  .dsh-desc { font-size: 12.5px; line-height: 1.5; margin: 0; min-height: 76px; color: color-mix(in oklab, var(--calce) 88%, transparent); }
+  .dsh-ing { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; min-height: 76px; align-content: flex-start; }
+  .dsh-ing li { font-size: 11px; line-height: 1.3; padding: 4px 9px; border-radius: 99px; background: color-mix(in oklab, var(--color-foreground) 9%, transparent); }
+  .dsh-react { margin-top: 14px; }
+  .dsh-order {
+    display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px 0 12px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+    background: color-mix(in oklab, var(--oro) 16%, transparent); color: var(--oro-pale);
+    box-shadow: inset 0 0 0 1px rgba(221,181,85,.28);
+    transition: transform .45s var(--spring), opacity .2s;
+  }
+  .dsh-order .dsh-ico { width: 14px; height: 14px; }
+  .dsh-order:hover { transform: translateY(-2px); }
+  .dsh-order:active { transform: scale(.96); opacity: .8; }
+
+  .dsh-strip { position: absolute; left: 120px; top: 356px; width: 560px; height: 122px; display: flex; align-items: center; }
+  .dsh-arrow { width: 36px; height: 36px; display: grid; place-items: center; flex: none; border-radius: 99px; transition: transform .45s var(--spring), opacity .2s; }
+  .dsh-arrow svg { width: 11px; height: 14px; fill: currentColor; }
+  .dsh-arrow:hover { transform: scale(1.15); color: var(--oro); }
+  .dsh-arrow:active { transform: scale(.92); }
+  .dsh-win {
+    position: relative; width: 472px; height: 122px; overflow: hidden; flex: none; margin: 0 2px;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+  .dsh-track { position: absolute; left: 0; top: 0; display: flex; transition: transform .6s cubic-bezier(.65,0,.35,1); }
+  .dsh-th { width: 118px; height: 122px; display: flex; justify-content: center; padding-top: 3px; }
+  .dsh-th .dsh-btn {
+    width: 86px; height: 116px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 9px;
+    transition: background-color .45s, transform .45s var(--spring);
+  }
+  .dsh-th .dsh-btn:hover { transform: translateY(-3px); }
+  .dsh-th .dsh-btn:active { transform: scale(.95); }
+  .dsh-th .dsh-btn[aria-current] {
+    background: color-mix(in oklab, var(--calce) 8%, transparent);
+    box-shadow: inset 0 0 0 1px rgba(221,181,85,.22), 0 14px 26px -18px rgba(4,9,18,.9);
+  }
+  .dsh-th img { width: 58px; height: 58px; max-width: none; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(4,9,18,.45)); transition: transform .45s var(--spring); }
+  .dsh-th .dsh-btn[aria-current] img { transform: scale(1.08); }
+  .dsh-th span { font-size: 10.5px; line-height: 1.25; text-align: center; font-weight: 500; color: color-mix(in oklab, var(--color-foreground) 80%, transparent); max-width: 80px; }
+  .dsh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @container (max-width: 639px) {
+    .dsh-canvas {
+      position: relative; left: auto; top: auto; width: 100%; height: 100%; transform: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(var(--header) + 8px) 18px 20px;
+    }
+    .dsh-arc { width: 200%; height: auto; left: -60%; top: 10px; }
+    .dsh-pager { left: 14px; top: calc(var(--header) + 110px); }
+    .dsh-plates { position: relative; left: auto; top: auto; flex: none; width: min(56vw, 30svh); height: min(56vw, 30svh); }
+    .dsh-orbit > img { width: 100%; height: 100%; }
+    .dsh-head { position: relative; left: auto; top: auto; width: 100%; height: 124px; margin-top: 8px; flex: none; }
+    .dsh-hd { text-align: center; transform: scale(.8); transform-origin: 50% 0; }
+    .dsh-acts { position: relative; left: auto; top: auto; margin-top: 2px; flex: none; }
+    .dsh-card { position: relative; left: auto; top: auto; width: 100%; max-width: 420px; margin-top: 12px; flex: none; }
+    .dsh-desc, .dsh-ing { min-height: 0; }
+    .dsh-strip { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dsh-track, .dsh-dot, .dsh-dot i, .dsh-th .dsh-btn, .dsh-th img, .dsh-order, .btn, .link::after, .brand img, .lang-pill, .lang button { transition: none; }
+  }
+
+  /* ---------- below the fold ---------- */
+  .photo-band img { transform: scale(1.04); }
+  .chalk {
+    background:
+      radial-gradient(60% 50% at 100% 0%, rgba(221,181,85,.10), transparent 70%),
+      radial-gradient(50% 60% at 0% 100%, rgba(62,96,150,.10), transparent 70%),
+      var(--calce);
+    color: var(--notte);
+  }
+  .map-frame {
+    border-radius: 24px; overflow: hidden; background: #dfe4ea;
+    box-shadow:
+      0 0 0 1px rgba(24,35,53,.08),
+      0 2px 4px -2px rgba(24,35,53,.12),
+      0 30px 60px -30px rgba(24,35,53,.45);
+  }
+  .info-card {
+    background: #fff; border-radius: 20px;
+    box-shadow: 0 0 0 1px rgba(24,35,53,.06), 0 18px 40px -26px rgba(24,35,53,.35), 0 2px 6px -3px rgba(24,35,53,.10);
+  }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="site-head">
+  <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between px-5 sm:px-8">
+    <a class="brand" href="#top" aria-label="Opa Opa, torna all'inizio" data-i18n-attr="aria-label:brandHome">
+      <img src="brand_assets/logo-crop.jpg" alt="Logo Opa Opa" data-i18n-attr="alt:logoAlt" width="420" height="512">
+      <span class="hidden flex-col sm:flex">
+        <span class="display text-[26px] font-extrabold text-oro" style="line-height:1">Opa Opa</span>
+        <span class="text-[12.5px] text-calce-dim" style="line-height:1.4">La Grecia a Milano</span>
+      </span>
+    </a>
+    <nav class="flex items-center gap-3 text-[14.5px] font-medium sm:gap-5 md:gap-7" aria-label="Principale" data-i18n-attr="aria-label:navMain">
+      <a class="link hidden md:inline" href="#piatti" data-i18n="navDishes">Piatti</a>
+      <a class="link hidden md:inline" href="#storia" data-i18n="navAbout">Chi siamo</a>
+      <a class="link hidden md:inline" href="#dove" data-i18n="navFind">Dove siamo</a>
+      <div class="lang" id="langSwitch" role="group" aria-label="Lingua / Language" data-lang="it">
+        <span class="lang-pill" aria-hidden="true"></span>
+        <button type="button" data-set-lang="it" lang="it" aria-label="IT, Italiano" aria-pressed="true">IT</button>
+        <button type="button" data-set-lang="en" lang="en" aria-label="EN, English" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn btn-oro !px-4 !py-[.7rem] text-[14px]" data-glovo href="https://glovoapp.com/it/it/milano/opa-opa1-mil" target="_blank" rel="noopener" data-i18n="order">Ordina su Glovo</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <h1 class="sr-only" data-i18n="h1">Opa Opa, la Grecia a Milano. Cucina greca in Via Ponte Vetero 11.</h1>
+
+  <!-- ===== Dish orbit carousel ===== -->
+  <section id="piatti" aria-label="I nostri piatti" data-i18n-attr="aria-label:dishesSection">
+    <div class="dsh-trk" id="dshTrack">
+      <div class="dsh-root" id="dshRoot" role="region" aria-roledescription="carousel" aria-label="Piatti" data-i18n-attr="aria-label:navDishes,aria-roledescription:carousel" tabindex="0">
+        <div class="dsh-canvas">
+          <svg class="dsh-arc" viewBox="0 0 960 520" aria-hidden="true"><path id="dshArc" style="opacity:.34;mix-blend-mode:screen"/></svg>
+          <div class="dsh-pager" id="dshPager" role="tablist" aria-label="Scegli un piatto" data-i18n-attr="aria-label:chooseDish"></div>
+          <div class="dsh-plates" id="dshPlates"></div>
+          <div class="dsh-head" id="dshHead" aria-live="polite"></div>
+          <div class="dsh-acts">
+            <a class="dsh-btn" data-glovo href="https://glovoapp.com/it/it/milano/opa-opa1-mil" target="_blank" rel="noopener">
+              <svg class="dsh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+              <span data-i18n="orderDelivery">Ordina a domicilio</span>
+            </a>
+            <a class="dsh-btn" href="#dove">
+              <svg class="dsh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+              <span data-i18n="visit">Vieni a trovarci</span>
+            </a>
+          </div>
+          <div class="dsh-card">
+            <div class="dsh-tabs" role="tablist" aria-label="Dettagli del piatto" data-i18n-attr="aria-label:dishDetails">
+              <button type="button" role="tab" class="dsh-btn dsh-tab" data-tab="desc" aria-selected="true" data-i18n="tabDish">Il piatto</button>
+              <button type="button" role="tab" class="dsh-btn dsh-tab" data-tab="ing" aria-selected="false" data-i18n="tabIng">Ingredienti</button>
+            </div>
+            <div class="dsh-bodies" id="dshBodies"></div>
+          </div>
+          <div class="dsh-strip">
+            <button type="button" class="dsh-btn dsh-arrow" id="dshPrev" aria-label="Piatto precedente" data-i18n-attr="aria-label:prevDish"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M11 0v16L0 8z"/></svg></button>
+            <div class="dsh-win"><div class="dsh-track" id="dshStrip"></div></div>
+            <button type="button" class="dsh-btn dsh-arrow" id="dshNext" aria-label="Piatto successivo" data-i18n-attr="aria-label:nextDish"><svg viewBox="0 0 12 16" aria-hidden="true"><path d="M1 0v16l11-8z"/></svg></button>
+          </div>
+        </div>
+        <p class="dsh-sr" id="dshSr" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Chi siamo ===== -->
+  <section id="storia" class="photo-band relative isolate overflow-hidden">
+    <img src="brand_assets/cover.jpg" alt="Tavola di Opa Opa: pita gyros, souvlaki, meze, baklava e yogurt con miele e noci" data-i18n-attr="alt:storyAlt" width="1600" height="900"
+         class="absolute inset-0 -z-20 h-full w-full object-cover" loading="lazy">
+    <div class="absolute inset-0 -z-10 bg-notte mix-blend-multiply opacity-40" aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/60" aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10" style="background:linear-gradient(90deg, rgba(16,26,42,.92) 0%, rgba(16,26,42,.75) 38%, rgba(16,26,42,0) 70%)" aria-hidden="true"></div>
+    <div class="mx-auto flex min-h-[78svh] max-w-[1200px] items-end px-5 pb-20 pt-32 sm:px-8 md:items-center md:pb-24">
+      <div class="max-w-[30rem]">
+        <h2 class="display text-[clamp(44px,7vw,84px)] font-extrabold text-oro" data-i18n="storyTitle">La Grecia<br><span class="font-extralight text-oro-pale">a Milano</span></h2>
+        <p class="mt-6 text-[17px] text-calce/90" data-i18n="storyText">
+          Pita artigianale, souvlaki alla griglia, moussaka e meze da condividere.
+          Cucina greca di strada e di casa, in Via Ponte Vetero 11, a due passi dal Castello Sforzesco.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a class="btn btn-oro" data-glovo href="https://glovoapp.com/it/it/milano/opa-opa1-mil" target="_blank" rel="noopener" data-i18n="browseMenu">Sfoglia il menu completo</a>
+          <a class="btn btn-line text-calce" href="#dove" data-i18n="navFind">Dove siamo</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Dove siamo ===== -->
+  <section id="dove" class="chalk">
+    <div class="mx-auto grid max-w-[1200px] gap-10 px-5 py-24 sm:px-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:py-32">
+      <div class="flex flex-col">
+        <h2 class="display text-[clamp(40px,5.4vw,64px)] font-extrabold text-notte" data-i18n="visit">Vieni a trovarci</h2>
+        <p class="mt-5 max-w-[26rem] text-[17px] text-notte/75" data-i18n="findText">Siamo in Via Ponte Vetero, tra Brera e il Castello. Passa per una pita al volo o siediti per un piatto completo.</p>
+
+        <dl class="info-card mt-10 grid gap-6 p-7 text-[15.5px]">
+          <div>
+            <dt class="text-[13px] font-medium text-notte/55" data-i18n="address">Indirizzo</dt>
+            <dd class="mt-1 font-semibold text-notte">Via Ponte Vetero, 11<br>20121 Milano MI</dd>
+          </div>
+          <div>
+            <dt class="text-[13px] font-medium text-notte/55" data-i18n="phone">Telefono</dt>
+            <dd class="mt-1 font-semibold text-notte"><a class="link" href="tel:+390251827259">+39 02 5182 7259</a></dd>
+          </div>
+          <div>
+            <dt class="text-[13px] font-medium text-notte/55" data-i18n="onGoogle">Su Google</dt>
+            <dd class="mt-1 flex items-center gap-2 font-semibold text-notte">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="#C99A2E"><path d="m12 2.5 2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.2l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+              <span data-i18n="rating">4,5 su 5</span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-[13px] font-medium text-notte/55" data-i18n="hours">Orari</dt>
+            <dd class="mt-1 font-semibold text-notte"><a class="link" href="#" data-maps target="_blank" rel="noopener" data-i18n="hoursLink">Orari aggiornati su Google Maps</a></dd>
+          </div>
+        </dl>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a class="btn btn-notte" data-maps href="#" target="_blank" rel="noopener">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8z"/></svg>
+            <span data-i18n="directions">Indicazioni stradali</span>
+          </a>
+          <a class="btn btn-line text-notte" href="tel:+390251827259" data-i18n="call">Chiama</a>
+        </div>
+      </div>
+
+      <div class="map-frame min-h-[380px] md:min-h-[560px]">
+        <iframe id="mapFrame" title="Mappa: Opa Opa, Via Ponte Vetero 11, Milano" data-i18n-attr="title:mapTitle"
+          src="https://www.google.com/maps?q=Opa+Opa+-+La+Grecia+a+Milano,+Via+Ponte+Vetero+11,+20121+Milano&ll=45.4697172,9.1849981&z=16&output=embed"
+          class="h-full min-h-[380px] w-full border-0 md:min-h-[560px]" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="relative overflow-hidden bg-notte-deep">
+  <div class="absolute inset-0" style="background:radial-gradient(50% 80% at 85% 0%, rgba(221,181,85,.10), transparent 70%)" aria-hidden="true"></div>
+  <div class="relative mx-auto flex max-w-[1200px] flex-col gap-8 px-5 py-14 sm:px-8 md:flex-row md:items-center md:justify-between">
+    <div class="flex items-center gap-5">
+      <img src="brand_assets/logo-crop.jpg" alt="Logo Opa Opa" data-i18n-attr="alt:logoAlt" width="420" height="512" class="h-24 w-auto rounded-md" style="box-shadow:0 14px 30px -16px rgba(0,0,0,.9)" loading="lazy">
+      <div>
+        <p class="display text-[30px] font-extrabold text-oro" style="line-height:1">Opa Opa</p>
+        <p class="mt-2 text-[14px] text-calce-dim" style="line-height:1.5">Via Ponte Vetero, 11<br>20121 Milano</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-7 gap-y-3 text-[14.5px]">
+      <a class="link" href="tel:+390251827259">+39 02 5182 7259</a>
+      <a class="link" data-maps href="#" target="_blank" rel="noopener">Google Maps</a>
+      <a class="link" data-glovo href="https://glovoapp.com/it/it/milano/opa-opa1-mil" target="_blank" rel="noopener">Glovo</a>
+    </div>
+  </div>
+  <p class="relative border-t border-white/5 py-5 text-center text-[12.5px] text-calce-dim/70">© 2026 Opa Opa, la Grecia a Milano</p>
+</footer>
+
+<script>
+(() => {
+  const MAPS = "https://www.google.com/maps/place/Opa+Opa+-+La+Grecia+a+Milano/@45.4697172,9.1849981,17z/data=!3m1!4b1!4m6!3m5!1s0x4786c1bbcb2ec021:0x2f91c981f29945b0!8m2!3d45.4697172!4d9.1849981!16s%2Fg%2F11pyjpnsxq";
+  const GLOVO = "https://glovoapp.com/it/it/milano/opa-opa1-mil";
+  document.querySelectorAll("[data-maps]").forEach((a) => (a.href = MAPS));
+
+  // Dishes: names, prices and descriptions from the Opa Opa menu on Glovo.
+  const dishes = [
+    { title: "Pita", subtitle: "Gyros", label: "Pita gyros", eyebrow: "Il più ordinato",
+      name: "Pita gyros di maiale", category: "Pite con carne", price: "9,00",
+      image: "brand_assets/illustrations/pita-gyros-maiale.svg", alt: "Pita gyros di maiale avvolta nella carta, con pomodoro, cipolla e patatine",
+      description: "Pita artigianale avvolta attorno al gyros di maiale, con tzatziki, pomodoro fresco, cipolla di Tropea e patate fritte.",
+      ingredients: ["Pita artigianale", "Gyros di maiale", "Tzatziki", "Cipolla di Tropea", "Pomodoro", "Patate fritte"],
+      accent: "#E07B5A",
+      en: { label: "Pork gyros pita", eyebrow: "Most ordered", name: "Pork gyros pita", category: "Meat pitas",
+        alt: "Pork gyros pita wrapped in paper, with tomato, onion and fries",
+        description: "Handmade pita wrapped around pork gyros, with tzatziki, fresh tomato, Tropea red onion and fries.",
+        ingredients: ["Handmade pita", "Pork gyros", "Tzatziki", "Tropea red onion", "Tomato", "Fries"] } },
+    { title: "Piatto", subtitle: "Souvlaki", label: "Souvlaki di pollo", eyebrow: "Dalla griglia",
+      name: "Piatto souvlaki di pollo", category: "Piatti", price: "17,00",
+      image: "brand_assets/illustrations/piatto-souvlaki-di-pollo.svg", alt: "Due spiedini di pollo con insalata greca, tzatziki e patatine",
+      description: "Due spiedini di pollo alla griglia con insalata greca, salsa tzatziki, patate fritte e pita.",
+      ingredients: ["Spiedini di pollo", "Insalata greca", "Tzatziki", "Patate fritte", "Pita"],
+      accent: "#A9B86A",
+      en: { title: "Chicken", label: "Chicken souvlaki", eyebrow: "From the grill", name: "Chicken souvlaki plate", category: "Plates",
+        alt: "Two chicken skewers with Greek salad, tzatziki and fries",
+        description: "Two grilled chicken skewers with Greek salad, tzatziki, fries and pita.",
+        ingredients: ["Chicken skewers", "Greek salad", "Tzatziki", "Fries", "Pita"] } },
+    { title: "Al forno", subtitle: "Moussaka", label: "Moussaka", eyebrow: "Cucina di casa",
+      name: "Piatto moussaka", category: "Piatti", price: "10,00",
+      image: "brand_assets/illustrations/piatto-moussaka.svg", alt: "Porzione di moussaka gratinata con tzatziki",
+      description: "Strati di carne trita, melanzane e patate sotto la besciamella, cotti al forno fino a dorare.",
+      ingredients: ["Carne trita", "Melanzane", "Patate", "Besciamella"],
+      accent: "#B994C9",
+      en: { title: "Oven-baked", eyebrow: "Home cooking", name: "Moussaka plate", category: "Plates",
+        alt: "A portion of golden moussaka with tzatziki",
+        description: "Layers of minced meat, aubergine and potato under béchamel, baked until golden.",
+        ingredients: ["Minced meat", "Aubergine", "Potato", "Béchamel"] } },
+    { title: "Alla piastra", subtitle: "Halloumi", label: "Halloumi", eyebrow: "Specialità",
+      name: "Halloumi alla piastra", category: "Specialità", price: "7,50",
+      image: "brand_assets/illustrations/halloumi-alla-piastra.svg", alt: "Fette di halloumi grigliate con pomodoro, cetriolo e olive",
+      description: "Formaggio cipriota cotto sulla piastra, con le righe della griglia e il cuore morbido.",
+      ingredients: ["Halloumi", "Pomodoro", "Cetriolo", "Olive kalamata"],
+      accent: "#7FA7D6",
+      en: { title: "Griddled", eyebrow: "Specialities", name: "Griddled halloumi", category: "Specialities",
+        alt: "Grilled halloumi slices with tomato, cucumber and olives",
+        description: "Cypriot cheese cooked on the griddle, with grill marks outside and a soft centre.",
+        ingredients: ["Halloumi", "Tomato", "Cucumber", "Kalamata olives"] } },
+    { title: "Crema di ceci", subtitle: "Hummus", label: "Hummus", eyebrow: "Salse",
+      name: "Hummus", category: "Salse", price: "6,00",
+      image: "brand_assets/illustrations/hummus.svg", alt: "Hummus con olive e un filo d'olio",
+      description: "Crema di ceci con tahini e succo di limone, servita con pita da intingere.",
+      ingredients: ["Ceci", "Tahini", "Limone", "Pita"],
+      accent: "#E3C27A",
+      en: { title: "Chickpea dip", eyebrow: "Dips", category: "Dips",
+        alt: "Hummus with olives and a drizzle of olive oil",
+        description: "Chickpea purée with tahini and lemon juice, served with pita for dipping.",
+        ingredients: ["Chickpeas", "Tahini", "Lemon", "Pita"] } },
+    { title: "Fillo e miele", subtitle: "Saganaki", label: "Saganaki", eyebrow: "Specialità",
+      name: "Saganaki", category: "Specialità", price: "6,50",
+      image: "brand_assets/illustrations/saganaki.svg", alt: "Saganaki dorato ricoperto di sesamo, con un filo di miele",
+      description: "Pasta fillo fritta ripiena di formaggio, ricoperta di sesamo e finita con un filo di miele.",
+      ingredients: ["Pasta fillo", "Formaggio", "Sesamo", "Miele"],
+      accent: "#E8A64B",
+      en: { title: "Filo and honey", eyebrow: "Specialities", category: "Specialities",
+        alt: "Golden saganaki coated in sesame, with a drizzle of honey",
+        description: "Fried filo pastry filled with cheese, coated in sesame and finished with a drizzle of honey.",
+        ingredients: ["Filo pastry", "Cheese", "Sesame", "Honey"] } },
+  ];
+
+  // ---- language ----
+  // Italian lives in the markup; English is layered on top from here.
+  const EN = {
+    brandHome: "Opa Opa, back to top", logoAlt: "Opa Opa logo", navMain: "Main",
+    navDishes: "Dishes", navAbout: "About us", navFind: "Find us", order: "Order on Glovo",
+    h1: "Opa Opa, Greece in Milan. Greek food at Via Ponte Vetero 11.",
+    dishesSection: "Our dishes", carousel: "carousel", chooseDish: "Choose a dish",
+    orderDelivery: "Order delivery", visit: "Visit us", dishDetails: "Dish details",
+    tabDish: "The dish", tabIng: "Ingredients", prevDish: "Previous dish", nextDish: "Next dish",
+    storyAlt: "An Opa Opa table: pita gyros, souvlaki, meze, baklava and yogurt with honey and walnuts",
+    storyTitle: 'Greece<br><span class="font-extralight text-oro-pale">in Milan</span>',
+    storyText: "Handmade pita, grilled souvlaki, moussaka and meze to share. Greek street food and home cooking at Via Ponte Vetero 11, a short walk from Sforzesco Castle.",
+    browseMenu: "Browse the full menu",
+    findText: "We're on Via Ponte Vetero, between Brera and the Castle. Stop by for a quick pita or sit down for a full plate.",
+    address: "Address", phone: "Phone", onGoogle: "On Google", rating: "4.5 out of 5",
+    hours: "Opening hours", hoursLink: "Current hours on Google Maps", directions: "Get directions", call: "Call",
+    mapTitle: "Map: Opa Opa, Via Ponte Vetero 11, Milan",
+    metaDesc: "Opa Opa, Greek food at Via Ponte Vetero 11 in Milan: pita gyros, souvlaki, moussaka and meze. Visit us or order on Glovo.",
+  };
+  const UI = {
+    it: { sep: ",", price: (p) => "Prezzo " + p + " euro", dishOf: (i, t, name) => "Piatto " + i + " di " + t + ": " + name },
+    en: { sep: ".", price: (p) => "Price " + p + " euros", dishOf: (i, t, name) => "Dish " + i + " of " + t + ": " + name },
+  };
+  const GLOVO_BY_LANG = { it: "https://glovoapp.com/it/it/milano/opa-opa1-mil", en: "https://glovoapp.com/it/en/milano/opa-opa1-mil" };
+  const LANG_KEY = "opa-lang";
+  let lang = "it";
+  const dish = (i) => (lang === "en" ? { ...dishes[i], ...dishes[i].en } : dishes[i]);
+  const ui = () => UI[lang];
+
+  // ---- geometry from the template ----
+  const ORBIT_X = 299, ORBIT_Y = -450, ORBIT_R = 650;
+  const SCROLL_PER_DISH = 0.7, SWING = 50, ITEM = 118, VISIBLE = 4;
+  const ARC_REST = [[50, 98], [46, 124], [60, 126], [40, 100]];
+  const ARC_SWEEP = [38, 146];
+  const HIDE_1 = "inset(0% 0% 0% 100%)", HIDE_2 = "inset(0% 100% 0% 0%)", SHOW = "inset(0% 0% 0% 0%)";
+  const LOOP = false; // a landing page has to let you scroll on past the dishes
+
+  const wrapIndex = (i, n) => (n <= 0 ? 0 : ((Math.round(i) % n) + n) % n);
+  const stepDirection = (from, to, n) => { const f = (((to - from) % n) + n) % n; return f <= n - f ? 1 : -1; };
+  const stripStart = (index, n, visible) => (n <= visible ? 0 : Math.max(0, Math.min(index - 1, n - visible)));
+  const fitSize = (chars, max, width, em) => Math.min(max, width / (Math.max(1, chars) * em));
+  const arcRest = (i) => ARC_REST[((i % ARC_REST.length) + ARC_REST.length) % ARC_REST.length];
+  function arcPath(a0, a1, cx, cy, r, w, steps = 48) {
+    const outer = [], inner = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, a = ((a0 + (a1 - a0) * t) * Math.PI) / 180;
+      const h = (w / 2) * Math.pow(Math.sin(Math.PI * t), 0.45), c = Math.cos(a), s = Math.sin(a);
+      outer.push((cx + c * (r + h)).toFixed(1) + " " + (cy + s * (r + h)).toFixed(1));
+      inner.push((cx + c * (r - h)).toFixed(1) + " " + (cy + s * (r - h)).toFixed(1));
+    }
+    return "M" + outer.join("L") + "L" + inner.reverse().join("L") + "Z";
+  }
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  const n = dishes.length;
+  const track = document.getElementById("dshTrack");
+  const root = document.getElementById("dshRoot");
+  const pager = document.getElementById("dshPager");
+  const plates = document.getElementById("dshPlates");
+  const head = document.getElementById("dshHead");
+  const bodiesEl = document.getElementById("dshBodies");
+  const strip = document.getElementById("dshStrip");
+  const arcEl = document.getElementById("dshArc");
+  const sr = document.getElementById("dshSr");
+  const tabs = [...document.querySelectorAll(".dsh-tab")];
+
+  const steps = Math.max(0, LOOP ? n : n - 1);
+  track.style.height = "calc(100svh * " + (1 + steps * SCROLL_PER_DISH) + ")";
+
+  // ---- build the DOM once ----
+  const orderIco = '<svg class="dsh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+  // (text is filled in by dishText, so both languages share one DOM and the animation state survives a switch)
+  dishes.forEach((d, i) => {
+    pager.insertAdjacentHTML("beforeend",
+      `<button type="button" role="tab" class="dsh-btn dsh-dot" data-i="${i}"><i></i></button>`);
+    plates.insertAdjacentHTML("beforeend",
+      `<div class="dsh-orbit"><img src="${d.image}" alt="" width="262" height="262" draggable="false"></div>`);
+    head.insertAdjacentHTML("beforeend",
+      `<div class="dsh-hd"><p class="dsh-eye"></p>
+        <h2 style="margin:0;font:inherit"><span class="dsh-t1"></span><span class="dsh-t2"></span></h2></div>`);
+    bodiesEl.insertAdjacentHTML("beforeend",
+      `<div class="dsh-body">
+        <div class="dsh-rate"><span class="dsh-badge" style="background:${d.accent}"></span></div>
+        <p class="dsh-chef"></p>
+        <p class="dsh-kit"></p>
+        <div class="dsh-copy"></div>
+        <div class="dsh-react"><a class="dsh-btn dsh-order" data-glovo href="${GLOVO}" target="_blank" rel="noopener">${orderIco}<span class="dsh-order-t"></span></a></div>
+      </div>`);
+    strip.insertAdjacentHTML("beforeend",
+      `<div class="dsh-th"><button type="button" class="dsh-btn" data-i="${i}"><img src="${d.image}" alt="" width="58" height="58" draggable="false"><span></span></button></div>`);
+  });
+  const dots = [...pager.children];
+  const orbits = [...plates.children];
+  const heads = [...head.children];
+  const bodies = [...bodiesEl.children];
+  const thumbs = [...strip.querySelectorAll(".dsh-btn")];
+
+  function dishText() {
+    dishes.forEach((_, i) => {
+      const d = dish(i), h = heads[i], b = bodies[i];
+      const [euros, cents] = d.price.split(",");
+      const price = euros + ui().sep + cents;
+      dots[i].setAttribute("aria-label", d.name);
+      orbits[i].firstElementChild.alt = (lang === "en" ? "Illustration: " : "Illustrazione: ") + d.alt;
+      h.querySelector(".dsh-eye").textContent = d.eyebrow;
+      const t1 = h.querySelector(".dsh-t1"), t2 = h.querySelector(".dsh-t2");
+      t1.textContent = d.title; t1.style.fontSize = fitSize(d.title.length, 54, 310, 0.56) + "px";
+      t2.textContent = d.subtitle; t2.style.fontSize = fitSize(d.subtitle.length, 74, 310, 0.68) + "px";
+      const badge = b.querySelector(".dsh-badge");
+      badge.setAttribute("aria-label", ui().price(price));
+      badge.innerHTML = `<b>${euros}</b><small>${ui().sep}${cents} €</small>`;
+      b.querySelector(".dsh-chef").textContent = d.name;
+      b.querySelector(".dsh-kit").textContent = d.category;
+      b.querySelector(".dsh-order-t").textContent = lang === "en" ? EN.order : "Ordina su Glovo";
+      thumbs[i].querySelector("span").textContent = d.label;
+    });
+  }
+
+  let tab = "desc";
+  function renderCopy() {
+    bodies.forEach((b, i) => {
+      const d = dish(i);
+      b.querySelector(".dsh-copy").innerHTML = tab === "desc"
+        ? `<p class="dsh-desc">${esc(d.description)}</p>`
+        : `<ul class="dsh-ing">${d.ingredients.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    });
+    tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
+  }
+  tabs.forEach((t) => t.addEventListener("click", () => { tab = t.dataset.tab; renderCopy(); }));
+
+  // ---- fit the 960 x 520 canvas under the header ----
+  const headerH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header")) || 0;
+  const fit = () => {
+    const w = root.clientWidth, h = root.clientHeight - headerH();
+    root.style.setProperty("--dsh-s", String(Math.min(w / 960, h / 520, 1.6)));
+  };
+  fit();
+  new ResizeObserver(fit).observe(root);
+
+  // ---- the swap ----
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const arc = { a0: 0, a1: 0 };
+  let index = 0, shown = -1, dir = 1, tl = null, seg = 0;
+  const drawArc = () => arcEl.setAttribute("d", arcPath(arc.a0, arc.a1, ORBIT_X, ORBIT_Y, ORBIT_R, 118));
+  const parts = (i) => ({
+    orbit: orbits[i], head: heads[i], eye: heads[i].querySelector(".dsh-eye"),
+    t1: heads[i].querySelector(".dsh-t1"), t2: heads[i].querySelector(".dsh-t2"), body: bodies[i],
+  });
+
+  function paint() {
+    const d = dish(index);
+    dots.forEach((el, i) => {
+      el.setAttribute("aria-selected", String(i === index));
+      i === index ? el.setAttribute("aria-current", "true") : el.removeAttribute("aria-current");
+    });
+    thumbs.forEach((el, i) => (i === index ? el.setAttribute("aria-current", "true") : el.removeAttribute("aria-current")));
+    orbits.forEach((el, i) => el.setAttribute("aria-hidden", String(i !== index)));
+    heads.forEach((el, i) => el.setAttribute("aria-hidden", String(i !== index)));
+    bodies.forEach((el, i) => {
+      el.setAttribute("aria-hidden", String(i !== index));
+      el.querySelectorAll("a,button").forEach((b) => (b.tabIndex = i === index ? 0 : -1));
+    });
+    strip.style.transform = "translateX(" + -stripStart(index, n, VISIBLE) * ITEM + "px)";
+    sr.textContent = ui().dishOf(index + 1, n, d.name);
+  }
+
+  function swap() {
+    const from = shown, to = index;
+    const rest = arcRest(to), tint = dishes[to].accent;
+    if (tl) tl.progress(1).kill();
+    const b = parts(to);
+    if (from === -1 || from === to || reduced.matches) {
+      for (let i = 0; i < n; i++) if (i !== to) { const p = parts(i); gsap.set([p.orbit, p.head, p.body], { autoAlpha: 0 }); }
+      gsap.set([b.orbit, b.head, b.body, b.eye], { autoAlpha: 1, rotation: 0, y: 0 });
+      gsap.set([b.t1, b.t2], { clipPath: SHOW });
+      arc.a0 = rest[0]; arc.a1 = rest[1]; drawArc();
+      gsap.set(arcEl, { fill: tint });
+      shown = to;
+      return;
+    }
+    const a = parts(from), d = dir;
+    tl = gsap.timeline({ onComplete: () => { tl = null; } });
+    // plate: out over the top on the orbit, the next one swings in from the far side
+    tl.to(a.orbit, { rotation: SWING * d, duration: 0.62, ease: "power2.in" }, 0)
+      .set(a.orbit, { autoAlpha: 0, rotation: 0 }, 0.62)
+      .fromTo(b.orbit, { autoAlpha: 1, rotation: -SWING * d }, { rotation: 0, duration: 0.95, ease: "power3.out" }, 0.3);
+    // title: thin line clips away to the right, heavy line to the left, then the next wipes in
+    tl.to(a.t1, { clipPath: HIDE_1, duration: 0.42, ease: "power2.in" }, 0)
+      .to(a.t2, { clipPath: HIDE_2, duration: 0.42, ease: "power2.in" }, 0.06)
+      .to(a.eye, { autoAlpha: 0, duration: 0.25 }, 0)
+      .set(a.head, { autoAlpha: 0 }, 0.5)
+      .set(b.head, { autoAlpha: 1 }, 0.5)
+      .fromTo(b.eye, { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.55)
+      .fromTo(b.t1, { clipPath: HIDE_1 }, { clipPath: SHOW, duration: 0.7, ease: "power3.out" }, 0.55)
+      .fromTo(b.t2, { clipPath: HIDE_2 }, { clipPath: SHOW, duration: 0.7, ease: "power3.out" }, 0.62);
+    // card: cross-fade, the incoming rows rise in turn
+    tl.to(a.body, { autoAlpha: 0, y: -6, duration: 0.3, ease: "power1.in" }, 0.05)
+      .set(b.body, { autoAlpha: 1, y: 0 }, 0.4)
+      .fromTo(b.body.children, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power2.out" }, 0.4);
+    // the band stretches along the orbit with the plates, then settles and takes the next dish's colour
+    tl.to(arc, { a0: ARC_SWEEP[0], a1: ARC_SWEEP[1], duration: 0.6, ease: "power2.inOut", onUpdate: drawArc }, 0)
+      .to(arc, { a0: rest[0], a1: rest[1], duration: 0.85, ease: "power3.out", onUpdate: drawArc }, 0.6)
+      .to(arcEl, { fill: tint, duration: 1.1, ease: "power1.inOut" }, 0.1);
+    shown = to;
+  }
+
+  function select(next, d) {
+    if (next === index) return;
+    dir = d; index = next;
+    paint(); swap();
+  }
+
+  // ---- the page scroll drives the dish ----
+  gsap.registerPlugin(ScrollTrigger);
+  let st = null;
+  if (steps >= 1) {
+    st = ScrollTrigger.create({
+      trigger: track, start: "top top", end: "bottom bottom",
+      snap: { snapTo: 1 / steps, duration: { min: 0.3, max: 0.8 }, delay: 0.08, ease: "power2.inOut" },
+      onUpdate: (self) => {
+        const s = Math.round(self.progress * steps);
+        if (s === seg) return;
+        const d = s > seg ? 1 : -1;
+        seg = s;
+        select(wrapIndex(s, n), d);
+      },
+    });
+  }
+
+  // buttons, keys and swipes jump to a dish and move the scroll to its stretch, so the two stay in step
+  function go(to, d) {
+    if (n < 2) return;
+    const next = wrapIndex(to, n);
+    if (next === index) return;
+    if (st) {
+      const y = st.scroll();
+      if (y >= st.start - 1 && y <= st.end + 1) {
+        seg = next;
+        st.scroll(st.start + ((st.end - st.start) * next) / steps);
+      }
+    }
+    select(next, d ?? stepDirection(index, next, n));
+  }
+  const step = (d) => { if (!LOOP && (index + d < 0 || index + d >= n)) return go(d > 0 ? 0 : n - 1, d); go(index + d, d); };
+
+  dots.forEach((el) => el.addEventListener("click", () => go(+el.dataset.i)));
+  thumbs.forEach((el) => el.addEventListener("click", () => go(+el.dataset.i)));
+  document.getElementById("dshPrev").addEventListener("click", () => step(-1));
+  document.getElementById("dshNext").addEventListener("click", () => step(1));
+  root.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  });
+  let swipe = null;
+  plates.addEventListener("pointerdown", (e) => { swipe = { x: e.clientX, y: e.clientY }; });
+  plates.addEventListener("pointercancel", () => { swipe = null; });
+  plates.addEventListener("pointerup", (e) => {
+    const s = swipe; swipe = null; if (!s) return;
+    const dx = e.clientX - s.x;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - s.y) * 1.4) step(dx < 0 ? 1 : -1);
+  });
+
+  // in-page links: land below the fixed header
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("click", (e) => {
+    const id = a.getAttribute("href").slice(1);
+    const el = id === "top" ? document.body : document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    const y = id === "top" || id === "piatti" ? 0 : el.getBoundingClientRect().top + window.scrollY - headerH() + 1;
+    window.scrollTo({ top: y, behavior: reduced.matches ? "auto" : "smooth" });
+  }));
+
+  // ---- language switch ----
+  const i18nText = [...document.querySelectorAll("[data-i18n]")].map((el) => ({ el, key: el.dataset.i18n, it: el.innerHTML }));
+  const i18nAttr = [...document.querySelectorAll("[data-i18n-attr]")].flatMap((el) =>
+    el.dataset.i18nAttr.split(",").map((pair) => {
+      const [attr, key] = pair.split(":");
+      return { el, attr, key, it: el.getAttribute(attr) };
+    }));
+  const metaDesc = document.querySelector('meta[name="description"]');
+  const metaIt = metaDesc.content;
+  const mapFrame = document.getElementById("mapFrame");
+  const mapIt = mapFrame.getAttribute("src");
+  const switcher = document.getElementById("langSwitch");
+  const langBtns = [...switcher.querySelectorAll("[data-set-lang]")];
+
+  function applyLang(next) {
+    lang = next === "en" ? "en" : "it";
+    const en = lang === "en";
+    document.documentElement.lang = lang;
+    i18nText.forEach((x) => (x.el.innerHTML = en ? EN[x.key] : x.it));
+    i18nAttr.forEach((x) => x.el.setAttribute(x.attr, en ? EN[x.key] : x.it));
+    metaDesc.content = en ? EN.metaDesc : metaIt;
+    document.querySelectorAll("[data-glovo]").forEach((a) => (a.href = GLOVO_BY_LANG[lang]));
+    const mapSrc = en ? mapIt.replace("&output=embed", "&hl=en&output=embed") : mapIt;
+    if (mapFrame.getAttribute("src") !== mapSrc) mapFrame.setAttribute("src", mapSrc);
+    switcher.dataset.lang = lang;
+    langBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setLang === lang)));
+    dishText(); renderCopy(); paint();
+  }
+  langBtns.forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.setLang === lang) return;
+    applyLang(b.dataset.setLang);
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  }));
+
+  // ?lang=en in a shared link wins, then the visitor's last choice, then Italian
+  let start = new URLSearchParams(location.search).get("lang");
+  if (!start) { try { start = localStorage.getItem(LANG_KEY); } catch (e) {} }
+  applyLang(start || "it");
+
+  swap();
+})();
+</script>
+</body>
+</html>
